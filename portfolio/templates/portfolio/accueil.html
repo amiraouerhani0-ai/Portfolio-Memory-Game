@@ -1,0 +1,85 @@
+{% extends 'portfolio/base.html' %}
+
+{% block title %}Accueil - {{ info.prenom }} {{ info.nom }}{% endblock %}
+
+{% block content %}
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            {% if info %}
+                <div class="hero-content">
+                    {% if info.photo %}
+                        <img src="{{ info.photo.url }}" alt="{{ info.prenom }} {{ info.nom }}" class="hero-image" style="width: 150px; height: 150px; border-radius: 50%; margin-bottom: 2rem; box-shadow: var(--shadow-lg);">
+                    {% endif %}
+                    <h1 class="hero-title">{{ info.prenom }} {{ info.nom }}</h1>
+                    <h2 class="hero-subtitle">{{ info.titre|default:"Développeur Web" }}</h2>
+                    <p class="hero-description">{{ info.bio|default:"Passionné par le développement web et la création d'applications modernes." }}</p>
+                    <div class="hero-buttons">
+                        <a href="{% url 'projets' %}" class="btn btn-primary">Voir mes projets</a>
+                        <a href="{% url 'contact' %}" class="btn btn-secondary">Me contacter</a>
+                    </div>
+                </div>
+            {% else %}
+                <div class="hero-content">
+                    <h1 class="hero-title">Bienvenue sur mon Portfolio</h1>
+                    <h2 class="hero-subtitle">Développeur Web</h2>
+                    <p class="hero-description">Passionné par le développement web et la création d'applications modernes.</p>
+                    <div class="hero-buttons">
+                        <a href="{% url 'projets' %}" class="btn btn-primary">Voir mes projets</a>
+                        <a href="{% url 'contact' %}" class="btn btn-secondary">Me contacter</a>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- Latest Projects Section -->
+    <section class="section">
+        <div class="container">
+            <div class="text-center mb-4">
+                <h2>Mes derniers projets</h2>
+                <p class="text-secondary">Découvrez mes réalisations récentes</p>
+            </div>
+            
+            <div class="project-grid">
+                {% for projet in projets %}
+                    <div class="card project-card fade-in-up">
+                        {% if projet.image %}
+                            <img src="{{ projet.image.url }}" alt="{{ projet.titre }}" class="project-image">
+                        {% else %}
+                            <div class="project-image" style="background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); display: flex; align-items: center; justify-content: center; color: white; font-size: 3rem; font-weight: bold;">
+                                {{ projet.titre|slice:":1"|upper }}
+                            </div>
+                        {% endif %}
+                        <div class="project-overlay">
+                            <h3 class="project-title">{{ projet.titre }}</h3>
+                            <p class="project-description">{{ projet.description|truncatewords:20 }}</p>
+                            <div class="project-tech">
+                                {% if projet.technologies %}
+                                    <span class="tech-tag">{{ projet.technologies }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <h3>{{ projet.titre }}</h3>
+                            <p>{{ projet.description|truncatewords:30 }}</p>
+                            {% if projet.technologies %}
+                                <div class="project-tech" style="margin-top: 1rem;">
+                                    <span class="tech-tag" style="background-color: var(--bg-tertiary); color: var(--text-primary);">{{ projet.technologies }}</span>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="text-center" style="grid-column: 1 / -1;">
+                        <p class="text-secondary">Aucun projet pour le moment.</p>
+                    </div>
+                {% endfor %}
+            </div>
+            
+            <div class="text-center mt-4">
+                <a href="{% url 'projets' %}" class="btn btn-outline">Voir tous mes projets</a>
+            </div>
+        </div>
+    </section>
+{% endblock %}

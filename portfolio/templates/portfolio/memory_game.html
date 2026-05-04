@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Memory des Nombres - Jeu Éducatif</title>
+    <link rel="stylesheet" href="/static/portfolio/style.css">
+    <link rel="stylesheet" href="/static/games/memory_game.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header-nav">
+            <a href="/" class="back-btn">
+                <span>←</span>
+                Retour à l'accueil
+            </a>
+            <h1>🧠 Memory des Nombres</h1>
+        </div>
+        <p style="text-align: center; color: #666; margin-bottom: 30px;">Testez votre mémoire en retrouvant les paires de nombres cachés</p>
+        
+        <div class="controls">
+            <button class="btn" onclick="startGame()">🔄 Commencer le jeu</button>
+            <select id="difficulty" onchange="changeDifficulty()" style="margin-left: 10px; padding: 5px;">
+                <option value="easy">Facile (4 paires)</option>
+                <option value="medium">Moyen (6 paires)</option>
+                <option value="hard">Difficile (8 paires)</option>
+            </select>
+        </div>
+        
+        <div class="stats">
+            <span>Coups: <strong id="moves">0</strong></span> | 
+            <span>Paires: <strong id="pairs">0</strong></span> | 
+            <span>Temps: <strong id="timer">00:00</strong></span>
+        </div>
+        
+        <div id="gameBoard" class="game-board">
+            <div style="grid-column: 1 / -1; text-align: center; padding: 3rem; color: #666;">
+                <h2>👋 Bienvenue dans le Memory !</h2>
+                <p style="font-size: 1.1rem; margin: 1rem 0;">Cliquez sur "Commencer le jeu" pour jouer</p>
+                <p style="font-size: 0.9rem;">Retrouvez les paires de nombres cachés en un minimum de coups !</p>
+            </div>
+        </div>
+        
+        <div id="victoryMessage" class="victory">
+            <h2>🎉 Félicitations !</h2>
+            <p>Vous avez trouvé toutes les paires en <span id="finalMoves">0</span> coups !</p>
+            <p>Temps: <span id="finalTime">00:00</span></p>
+            <div style="margin-top: 20px;">
+                <button class="btn" onclick="startGame()">🔄 Rejouer</button>
+            </div>
+        </div>
+        
+        
+        
+       
+    </div>
+
+    <script>
+        // Variables globales
+        let cards = [];
+        let flippedCards = [];
+        let matchedPairs = 0;
+        let moves = 0;
+        let timer = 0;
+        let timerInterval = null;
+        let difficulty = 'easy';
+        let isProcessing = false;
+
+        function startGame() {
+            // Réinitialiser
+            flippedCards = [];
+            matchedPairs = 0;
+            moves = 0;
+            timer = 0;
+            isProcessing = false;
+            
+            if (timerInterval) {
+                clearInterval(timerInterval);
+            }
+            
+            // Mettre à jour l'affichage
+            document.getElementById('moves').textContent = '0';
+            document.getElementById('pairs').textContent = '0';
+            document.getElementById('timer').textContent = '00:00';
+            document.getElementById('victoryMessage').style.display = 'none';
+            
+            // Générer les cartes
+            const pairsCount = difficulty === 'easy' ? 4 : difficulty === 'medium' ? 6 : 8;
+            cards = [];
+            for (let i = 1; i <= pairsCount; i++) {
+                cards.push(i, i);
+            }
+            
+            // Mélanger les cartes
+            for (let i = cards.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [cards[i], cards[j]] = [cards[j], cards[i]];
+            }
+            
+            // Créer le plateau de jeu
+            const board = document.getElementById('gameBoard');
+            board.innerHTML = '';
+            
+            cards.forEach((number, index) => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.textContent = '?';
+                card.dataset.number = number;
+                card.dataset.index = index;
+                
+                card.addEventListener('click', function() {
+                    flipCard(this);
+                });
+                
+                board.appendChild(card);
+            });
+            
+            // Démarrer le timer
+            timerInterval = setInterval(() => {
+                timer++;
+                const minutes = Math.floor(timer / 60);
+                const seconds = timer % 60;
+                document.getElementById('timer').textContent = 
+                    `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }, 1000);
+        }
+
+        function flipCard(card) {
+            if (isProcessing || card.classList.contains('flipped') || card.classList.contains('matched')) {
+                return;
+            }
+            
+            card.classList.add('flipped');
+            card.textContent = card.dataset.number;
+            
+            flippedCards.push(card);
+            
+            if (flippedCards.length === 2) {
+                moves++;
+                document.getElementById('moves').textContent = moves;
+                checkMatch();
+            }
+        }
+
+        function checkMatch() {
+            isProcessing = true;
+            const [card1, card2] = flippedCards;
+            
+            if (card1.dataset.number === card2.dataset.number) {
+                setTimeout(() => {
+                    card1.classList.add('matched');
+                    card2.classList.add('matched');
+                    
+                    matchedPairs++;
+                    document.getElementById('pairs').textContent = matchedPairs;
+                    
+                    flippedCards = [];
+                    isProcessing = false;
+                    
+                    const pairsCount = difficulty === 'easy' ? 4 : difficulty === 'medium' ? 6 : 8;
+                    if (matchedPairs === pairsCount) {
+                        gameWon();
+                    }
+                }, 500);
+            } else {
+                setTimeout(() => {
+                    card1.classList.remove('flipped');
+                    card2.classList.remove('flipped');
+                    card1.textContent = '?';
+                    card2.textContent = '?';
+                    
+                    flippedCards = [];
+                    isProcessing = false;
+                }, 1000);
+            }
+        }
+
+        function gameWon() {
+            clearInterval(timerInterval);
+            
+            const minutes = Math.floor(timer / 60);
+            const seconds = timer % 60;
+            const timeStr = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            document.getElementById('finalMoves').textContent = moves;
+            document.getElementById('finalTime').textContent = timeStr;
+            document.getElementById('victoryMessage').style.display = 'block';
+        }
+
+        function changeDifficulty() {
+            difficulty = document.getElementById('difficulty').value;
+        }
+    </script>
+</body>
+</html>

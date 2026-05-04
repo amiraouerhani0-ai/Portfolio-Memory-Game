@@ -1,0 +1,118 @@
+{% extends 'portfolio/base.html' %}
+
+{% block title %}À propos de moi{% endblock %}
+
+{% block content %}
+    <!-- Hero Section -->
+    <section class="hero section-sm">
+        <div class="container text-center">
+            <h1 class="hero-title">À propos de moi</h1>
+            <p class="hero-subtitle">Découvrez mon parcours et mes compétences</p>
+        </div>
+    </section>
+
+    <!-- About Content -->
+    <section class="section">
+        <div class="container">
+            <div class="about-content">
+                <div class="about-image-container">
+                    {% if info.photo %}
+                        <img src="{{ info.photo.url }}" alt="{{ info.prenom }} {{ info.nom }}" class="about-image">
+                    {% else %}
+                        <div class="about-image" style="background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); display: flex; align-items: center; justify-content: center; color: white; font-size: 4rem; font-weight: bold;">
+                            {% if info.prenom %}{{ info.prenom|slice:":1"|upper }}{% else %}P{% endif %}
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <div class="about-info">
+                    <div class="card">
+                        <div class="card-body">
+                            <h2>Bonjour !</h2>
+                            <p class="about-text">
+                                {% if info %}
+                                    {{ info.bio|default:"Je suis une développeuse passionnée par la création d'applications web modernes et élégantes." }}
+                                {% else %}
+                                    Je suis une développeuse passionnée par la création d'applications web modernes et élégantes.
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="card mt-4">
+                        <div class="card-header">
+                            <h3>📖 Mon parcours</h3>
+                        </div>
+                        <div class="card-body">
+                            <p class="about-text">
+                                {{ info.parcours|default:"Je suis une développeuse passionnée par le développement web, avec une expertise dans les technologies modernes et une volonté constante d'apprendre et d'innover." }}
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="card mt-4">
+                        <div class="card-header">
+                            <h3>🎯 Mes objectifs</h3>
+                        </div>
+                        <div class="card-body">
+                            <p class="about-text">
+                                Apprendre chaque jour, créer des projets utiles et innovants, et contribuer à la communauté technologique en partageant mes connaissances et expériences.
+                            </p>
+                        </div>
+                    </div>
+
+                    
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Skills Section -->
+    <section class="section bg-secondary">
+        <div class="container">
+            <div class="text-center mb-4">
+                <h2>💡 Mes compétences</h2>
+                <p class="text-secondary">Les technologies que je maîtrise</p>
+            </div>
+            
+            <div class="skills-grid">
+                {% if info.competences %}
+                    <div class="skill-item">
+                        <div class="skill-icon">🚀</div>
+                        <div class="skill-name">{{ info.competences|title }}</div>
+                    </div>
+                {% else %}
+                    <div class="skill-item">
+                        <div class="skill-icon">🐍</div>
+                        <div class="skill-name">Python</div>
+                    </div>
+                    <div class="skill-item">
+                        <div class="skill-icon">🎸</div>
+                        <div class="skill-name">Django</div>
+                    </div>
+                    <div class="skill-item">
+                        <div class="skill-icon">🌐</div>
+                        <div class="skill-name">HTML</div>
+                    </div>
+                    <div class="skill-item">
+                        <div class="skill-icon">🎨</div>
+                        <div class="skill-name">CSS</div>
+                    </div>
+                    <div class="skill-item">
+                        <div class="skill-icon">⚡</div>
+                        <div class="skill-name">JavaScript</div>
+                    </div>
+                    <div class="skill-item">
+                        <div class="skill-icon">🗄️</div>
+                        <div class="skill-name">SQL</div>
+                    </div>
+                    
+                    <div class="skill-item">
+                        <div class="skill-icon">🔧</div>
+                        <div class="skill-name">Git</div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+{% endblock %}
